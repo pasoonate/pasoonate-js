@@ -71,8 +71,14 @@ var ShiaCalendar = /*#__PURE__*/function (_Calendar) {
       var time = this.extractJulianDayTime(julianDay);
       julianDay = this.julianDayWithoutTime(julianDay);
       var year = Math.floor(((julianDay - this.ShiaEpoch) * 30 + 10646) / 10631);
-      var month = Math.min(12, Math.ceil((julianDay - (29 + this.julianDayWithoutTime(this.dateToJulianDay(year, 1, 1, time.hour, time.minute, time.second)))) / 29.5) + 1);
-      var dayOfYear = julianDay - this.dateToJulianDay(year, 1, 1, 0, 0, 0) + 1;
+      while (julianDay < this.julianDayFirstOfYear(year)) {
+        year--;
+      }
+      while (julianDay >= this.julianDayFirstOfYear(year + 1)) {
+        year++;
+      }
+      var month = 12;
+      var dayOfYear = julianDay - this.julianDayFirstOfYear(year) + 1;
       var days = 0;
       for (var i = 1; i <= 12; i++) {
         days += this.daysInMonth(year, i);
@@ -149,7 +155,12 @@ var ShiaCalendar = /*#__PURE__*/function (_Calendar) {
       var maxYear = Math.max.apply(Math, _toConsumableArray(availYears));
       var julianDay;
       if (year > maxYear) {
-        julianDay = julianDays[maxYear] + (year - maxYear) * _Constants["default"].DaysOfShiaYear;
+        julianDay = julianDays[maxYear];
+        for (var y = maxYear; y < year; y++) {
+          for (var m = 1; m <= 12; m++) {
+            julianDay += this.daysInMonth(y, m);
+          }
+        }
       } else {
         julianDay = julianDays[minYear] - (minYear - year) * _Constants["default"].DaysOfShiaYear;
       }

@@ -79,3 +79,45 @@ test('month lengths of shia year 1448', () => {
 
 	assert.deepEqual(lengths, [30, 29, 30, 29, 30, 30, 30, 29, 30, 30, 29, 30]);
 });
+
+test('shia year starts right after the months of the previous year', () => {
+	const calendar = new ShiaCalendar();
+
+	for (let year = 1447; year < 1460; year++) {
+		let start = calendar.julianDayFirstOfYear(year);
+
+		for (let month = 1; month <= 12; month++) {
+			start += calendar.daysInMonth(year, month);
+		}
+
+		assert.equal(calendar.julianDayFirstOfYear(year + 1), start);
+	}
+});
+
+test('every shia date converts both ways', () => {
+	const calendar = new ShiaCalendar();
+
+	for (let year = 1300; year < 1500; year++) {
+		for (let month = 1; month <= 12; month++) {
+			for (let day = 1; day <= calendar.daysInMonth(year, month); day++) {
+				const date = calendar.julianDayToDate(calendar.dateToJulianDay(year, month, day, 12, 0, 0));
+
+				assert.deepEqual([date.year, date.month, date.day], [year, month, day]);
+			}
+		}
+	}
+});
+
+test('shia new years', () => {
+	const newYears = [
+		['2019/09/01', '1441/01/01'],
+		['2024/07/07', '1446/01/01'],
+		['2025/06/27', '1447/01/01'],
+		['2026/06/15', '1447/12/29'],
+		['2026/06/16', '1448/01/01'],
+	];
+
+	for (const [gregorian, shia] of newYears) {
+		assert.equal(make().gregorian().parse(pattern, gregorian).shia().format(pattern), shia);
+	}
+});

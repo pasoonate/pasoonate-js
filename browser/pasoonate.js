@@ -1313,8 +1313,17 @@ class ShiaCalendar extends Calendar {
         julianDay = this.julianDayWithoutTime(julianDay);
 
         let year = Math.floor((((julianDay - this.ShiaEpoch) * 30) + 10646) / 10631);
-        let month = Math.min(12, Math.ceil((julianDay - (29 + this.julianDayWithoutTime(this.dateToJulianDay(year, 1, 1, time.hour, time.minute, time.second)))) / 29.5) + 1);
-        let dayOfYear = julianDay - this.dateToJulianDay(year, 1, 1, 0, 0, 0) + 1;
+
+        while (julianDay < this.julianDayFirstOfYear(year)) {
+            year--;
+        }
+
+        while (julianDay >= this.julianDayFirstOfYear(year + 1)) {
+            year++;
+        }
+
+        let month = 12;
+        let dayOfYear = julianDay - this.julianDayFirstOfYear(year) + 1;
         let days = 0;
 
         for (let i = 1; i <= 12; i++) {
@@ -1395,7 +1404,13 @@ class ShiaCalendar extends Calendar {
         let julianDay;
 
         if(year > maxYear) {
-           julianDay = julianDays[maxYear] + ((year - maxYear) * Constants.DaysOfShiaYear);
+            julianDay = julianDays[maxYear];
+
+            for (let y = maxYear; y < year; y++) {
+                for (let m = 1; m <= 12; m++) {
+                    julianDay += this.daysInMonth(y, m);
+                }
+            }
         }
         else {
             julianDay = julianDays[minYear] - ((minYear - year) * Constants.DaysOfShiaYear);
