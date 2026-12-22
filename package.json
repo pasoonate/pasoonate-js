@@ -1,6 +1,6 @@
 {
   "name": "pasoonate",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "DateTime helpers and convert to calendars.",
   "main": "dist/Pasoonate.js",
   "directories": {
