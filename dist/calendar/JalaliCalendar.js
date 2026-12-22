@@ -39,12 +39,9 @@ var JalaliCalendar = /*#__PURE__*/function (_Calendar) {
     value: function dateToJulianDay(year, month, day, hour, minute, second) {
       var timestamp = 0;
       var days = 0;
-      days += Math.floor((year - 1) * _Constants["default"].DaysOfTropicalJalaliYear);
+      days += this.daysBeforeYear(year);
       days += month <= 7 ? (month - 1) * 31 : (month - 1) * 30 + 6;
       days += day - 1;
-      if (this.isLeap(year - 1)) {
-        days++;
-      }
       timestamp += days * _Constants["default"].DayInSeconds;
       timestamp += hour * _Constants["default"].HourInSeconds + minute * _Constants["default"].SecondsPerMinute + second;
       timestamp -= 42531868800;
@@ -59,20 +56,15 @@ var JalaliCalendar = /*#__PURE__*/function (_Calendar) {
       var minute = Math.floor(this.mod(base, _Constants["default"].HourInSeconds) / _Constants["default"].SecondsPerMinute);
       var hour = Math.floor(this.mod(base, _Constants["default"].DayInSeconds) / _Constants["default"].HourInSeconds);
       var days = Math.floor(base / _Constants["default"].DayInSeconds);
-      var fyear = Math.floor(days / _Constants["default"].DaysOfTropicalJalaliYear);
-      var year = Math.floor(days / _Constants["default"].DaysOfJalaliYear);
-      var dayOfYear = days - Math.floor(fyear * _Constants["default"].DaysOfTropicalJalaliYear);
-      if (this.isLeap(fyear)) {
-        dayOfYear--;
+      var year = Math.floor(days / _Constants["default"].DaysOfTropicalJalaliYear) + 1;
+      while (days < this.daysBeforeYear(year)) {
+        year--;
       }
-      if (dayOfYear >= _Constants["default"].DaysOfJalaliYear && !this.isLeap(year)) {
-        dayOfYear = 0;
+      while (days >= this.daysBeforeYear(year + 1)) {
         year++;
       }
-      if (year === fyear) {
-        year++;
-      }
-      var month = Math.floor(dayOfYear <= 186 ? dayOfYear / 31 : (dayOfYear - 6) / 30) + 1;
+      var dayOfYear = days - this.daysBeforeYear(year);
+      var month = Math.floor(dayOfYear < 186 ? dayOfYear / 31 : (dayOfYear - 6) / 30) + 1;
       var day = dayOfYear - (month <= 7 ? (month - 1) * 31 : (month - 1) * 30 + 6) + 1;
       return {
         "year": year,
@@ -99,10 +91,25 @@ var JalaliCalendar = /*#__PURE__*/function (_Calendar) {
   }, {
     key: "isLeap",
     value: function isLeap(year) {
-      var validRemainValueAfter1343 = [1, 5, 9, 13, 17, 22, 26, 30];
-      var validRemainValueBefore1343 = [1, 5, 9, 13, 17, 21, 26, 30];
-      var remain = year % 33;
-      return year < 1343 ? validRemainValueBefore1343.includes(remain) : validRemainValueAfter1343.includes(remain);
+      return this.leapRemains(year).includes(year % 33);
+    }
+
+    // Number of days between the epoch and the first day of the given year.
+  }, {
+    key: "daysBeforeYear",
+    value: function daysBeforeYear(year) {
+      var years = year - 1;
+      var cycle = Math.floor(years / 33);
+      var remain = years - cycle * 33;
+      var leapYears = cycle * 8 - 1 + this.leapRemains(year).filter(function (leapRemain) {
+        return leapRemain <= remain;
+      }).length;
+      return years * _Constants["default"].DaysOfJalaliYear + leapYears;
+    }
+  }, {
+    key: "leapRemains",
+    value: function leapRemains(year) {
+      return year < 1343 ? [1, 5, 9, 13, 17, 21, 26, 30] : [1, 5, 9, 13, 17, 22, 26, 30];
     }
   }]);
 }(_Calendar2["default"]);

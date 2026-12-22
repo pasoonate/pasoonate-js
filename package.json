@@ -20,6 +20,7 @@
     ]
   },
   "scripts": {
+    "test": "node --test",
     "build": "npm-run-all clean transpile",
     "transpile": "babel ./src --out-dir dist",
     "clean": "rimraf dist",
