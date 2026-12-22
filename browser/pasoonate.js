@@ -1182,13 +1182,9 @@ class JalaliCalendar extends Calendar {
         let timestamp = 0;
         let days = 0;
 
-        days += Math.floor((year - 1) * Constants.DaysOfTropicalJalaliYear);
+        days += this.daysBeforeYear(year);
         days += month <= 7 ? ((month - 1) * 31) : (((month - 1) * 30) + 6);
         days += day - 1;
-
-        if(this.isLeap(year - 1)) {
-            days++;
-        }
 
         timestamp += days * Constants.DayInSeconds;
         timestamp += (hour * Constants.HourInSeconds) + (minute * Constants.SecondsPerMinute) + second;
@@ -1204,24 +1200,19 @@ class JalaliCalendar extends Calendar {
         const minute = Math.floor(this.mod(base, Constants.HourInSeconds) / Constants.SecondsPerMinute);
         const hour = Math.floor(this.mod(base, Constants.DayInSeconds) / Constants.HourInSeconds);
         const days = Math.floor(base / Constants.DayInSeconds);
-        const fyear = Math.floor(days / Constants.DaysOfTropicalJalaliYear); 
-        let year = Math.floor(days / Constants.DaysOfJalaliYear); 
-        let dayOfYear = days - Math.floor(fyear * Constants.DaysOfTropicalJalaliYear);
+        let year = Math.floor(days / Constants.DaysOfTropicalJalaliYear) + 1;
 
-        if(this.isLeap(fyear)) {
-            dayOfYear--;
+        while(days < this.daysBeforeYear(year)) {
+            year--;
         }
 
-        if(dayOfYear >= Constants.DaysOfJalaliYear && !this.isLeap(year)) {
-            dayOfYear = 0;
+        while(days >= this.daysBeforeYear(year + 1)) {
             year++;
         }
 
-        if(year === fyear) {
-            year++;
-        }
+        const dayOfYear = days - this.daysBeforeYear(year);
 
-        const month = Math.floor(dayOfYear <= 186 ? (dayOfYear / 31) : ((dayOfYear - 6) / 30)) + 1;
+        const month = Math.floor(dayOfYear < 186 ? (dayOfYear / 31) : ((dayOfYear - 6) / 30)) + 1;
         const day = dayOfYear - (month <= 7 ? (month - 1) * 31 : ((month - 1) * 30) + 6) + 1;
 
         return {
@@ -1249,12 +1240,21 @@ class JalaliCalendar extends Calendar {
     }
 
     isLeap (year) {
-        const validRemainValueAfter1343 = [1,5,9,13,17,22,26,30];
-        const validRemainValueBefore1343 = [1,5,9,13,17,21,26,30];
+        return this.leapRemains(year).includes(year % 33);
+    }
 
-        const remain = year % 33;
+    // Number of days between the epoch and the first day of the given year.
+    daysBeforeYear (year) {
+        const years = year - 1;
+        const cycle = Math.floor(years / 33);
+        const remain = years - (cycle * 33);
+        const leapYears = (cycle * 8) - 1 + this.leapRemains(year).filter((leapRemain) => leapRemain <= remain).length;
 
-	    return year < 1343 ? validRemainValueBefore1343.includes(remain) : validRemainValueAfter1343.includes(remain);
+        return (years * Constants.DaysOfJalaliYear) + leapYears;
+    }
+
+    leapRemains (year) {
+        return year < 1200 ? [1,5,9,13,17,21,26,30] : [1,5,9,13,17,22,26,30];
     }
 }
 
@@ -1353,7 +1353,8 @@ class ShiaCalendar extends Calendar {
             1444: [30, 30, 29, 30, 29, 29, 30, 29, 30, 29, 30, 29],
             1445: [30, 30, 30, 29, 30, 29, 29, 30, 29, 30, 29, 29],
             1446: [30, 30, 30, 29, 30, 30, 29, 30, 29, 29, 29, 30],
-            1447: [29, 30, 30, 29, 30, 30, 30, 29, 30, 29, 29, 29],
+			1447: [29, 30, 30, 29, 30, 30, 30, 29, 30, 29, 29, 29],
+            1448: [30, 29, 30, 29, 30, 30, 30, 29, 30, 30, 29, 30]
         };
 
         if (month < 1 || month > 12) {
