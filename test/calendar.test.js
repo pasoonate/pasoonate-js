@@ -77,7 +77,7 @@ test('month lengths of shia year 1448', () => {
 	const calendar = new ShiaCalendar();
 	const lengths = Array.from({ length: 12 }, (_, index) => calendar.daysInMonth(1448, index + 1));
 
-	assert.deepEqual(lengths, [30, 29, 30, 29, 30, 30, 30, 29, 30, 30, 29, 29]);
+	assert.deepEqual(lengths, [30, 29, 30, 29, 30, 30, 30, 29, 30, 29, 30, 29]);
 });
 
 test('every shia day of the official years follows the previous one', () => {
@@ -105,6 +105,8 @@ for (const [jalali, shia] of [
 	['1401/01/14', '1443/09/01'],
 	['1401/02/13', '1443/10/01'],
 	['1401/04/19', '1443/12/10'],
+	['1406/01/19', '1448/11/01'],
+	['1406/02/18', '1448/12/01'],
 ]) {
 	test(`${jalali} is shia ${shia}`, () => {
 		assert.equal(make().jalali().parse(pattern, jalali).shia().format(pattern), shia);
