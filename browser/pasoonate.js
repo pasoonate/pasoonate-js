@@ -1371,6 +1371,10 @@ class ShiaCalendar extends Calendar {
         }
         
         if (shiaDaysInMonthInYears[year] === undefined) {
+            if (month === 12 && this.isLeap(year)) {
+                return 30;
+            }
+
             return islamicDaysInMonth[month - 1];
         }
         
@@ -1403,16 +1407,14 @@ class ShiaCalendar extends Calendar {
         const availYears = Object.keys(julianDays).map(year => parseInt(year));
         const minYear = Math.min(...availYears);
         const maxYear = Math.max(...availYears);
-        let julianDay;
+        const nearestYear = year > maxYear ? maxYear : minYear;
 
-        if(year > maxYear) {
-           julianDay = julianDays[maxYear] + ((year - maxYear) * Constants.DaysOfShiaYear);
-        }
-        else {
-            julianDay = julianDays[minYear] - ((minYear - year) * Constants.DaysOfShiaYear);
-        }
+        return julianDays[nearestYear] + this.arithmeticDaysBeforeYear(year) - this.arithmeticDaysBeforeYear(nearestYear);
+    }
 
-        return julianDay;
+    // Number of days before the given year in the arithmetic calendar, which has 11 leap years in every 30 years.
+    arithmeticDaysBeforeYear (year) {
+        return ((year - 1) * Constants.DaysOfShiaYear) + Math.floor(((11 * year) + 3) / 30);
     }
 
     isLeap (year) {

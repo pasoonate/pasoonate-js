@@ -123,6 +123,9 @@ var ShiaCalendar = /*#__PURE__*/function (_Calendar) {
         throw new RangeException("$month Out Of Range Exception");
       }
       if (shiaDaysInMonthInYears[year] === undefined) {
+        if (month === 12 && this.isLeap(year)) {
+          return 30;
+        }
         return islamicDaysInMonth[month - 1];
       }
       return shiaDaysInMonthInYears[year][month - 1];
@@ -155,13 +158,15 @@ var ShiaCalendar = /*#__PURE__*/function (_Calendar) {
       });
       var minYear = Math.min.apply(Math, _toConsumableArray(availYears));
       var maxYear = Math.max.apply(Math, _toConsumableArray(availYears));
-      var julianDay;
-      if (year > maxYear) {
-        julianDay = julianDays[maxYear] + (year - maxYear) * _Constants["default"].DaysOfShiaYear;
-      } else {
-        julianDay = julianDays[minYear] - (minYear - year) * _Constants["default"].DaysOfShiaYear;
-      }
-      return julianDay;
+      var nearestYear = year > maxYear ? maxYear : minYear;
+      return julianDays[nearestYear] + this.arithmeticDaysBeforeYear(year) - this.arithmeticDaysBeforeYear(nearestYear);
+    }
+
+    // Number of days before the given year in the arithmetic calendar, which has 11 leap years in every 30 years.
+  }, {
+    key: "arithmeticDaysBeforeYear",
+    value: function arithmeticDaysBeforeYear(year) {
+      return (year - 1) * _Constants["default"].DaysOfShiaYear + Math.floor((11 * year + 3) / 30);
     }
   }, {
     key: "isLeap",

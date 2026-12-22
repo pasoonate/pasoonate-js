@@ -80,11 +80,11 @@ test('month lengths of shia year 1448', () => {
 	assert.deepEqual(lengths, [30, 29, 30, 29, 30, 30, 30, 29, 30, 29, 30, 29]);
 });
 
-test('every shia day of the official years follows the previous one', () => {
+test('every shia day follows the previous one', () => {
 	const calendar = new ShiaCalendar();
-	let julianDay = calendar.dateToJulianDay(1435, 1, 1, 12, 0, 0);
+	let julianDay = calendar.dateToJulianDay(1300, 1, 1, 12, 0, 0);
 
-	for (let year = 1435; year <= 1448; year++) {
+	for (let year = 1300; year < 1600; year++) {
 		for (let month = 1; month <= 12; month++) {
 			for (let day = 1; day <= calendar.daysInMonth(year, month); day++, julianDay++) {
 				const date = calendar.julianDayToDate(julianDay);
@@ -95,10 +95,11 @@ test('every shia day of the official years follows the previous one', () => {
 		}
 	}
 
-	assert.equal(calendar.dateToJulianDay(1449, 1, 1, 12, 0, 0), julianDay);
+	assert.equal(calendar.dateToJulianDay(1600, 1, 1, 12, 0, 0), julianDay);
 });
 
 for (const [jalali, shia] of [
+	['1294/01/10', '1333/05/15'],
 	['1398/01/20', '1440/08/03'],
 	['1398/02/17', '1440/09/01'],
 	['1398/03/15', '1440/10/01'],
@@ -107,6 +108,7 @@ for (const [jalali, shia] of [
 	['1401/04/19', '1443/12/10'],
 	['1406/01/19', '1448/11/01'],
 	['1406/02/18', '1448/12/01'],
+	['1450/01/01', '1494/02/19'],
 ]) {
 	test(`${jalali} is shia ${shia}`, () => {
 		assert.equal(make().jalali().parse(pattern, jalali).shia().format(pattern), shia);
