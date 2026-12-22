@@ -109,7 +109,7 @@ var JalaliCalendar = /*#__PURE__*/function (_Calendar) {
   }, {
     key: "leapRemains",
     value: function leapRemains(year) {
-      return year < 1343 ? [1, 5, 9, 13, 17, 21, 26, 30] : [1, 5, 9, 13, 17, 22, 26, 30];
+      return year < 1200 ? [1, 5, 9, 13, 17, 21, 26, 30] : [1, 5, 9, 13, 17, 22, 26, 30];
     }
   }]);
 }(_Calendar2["default"]);

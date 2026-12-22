@@ -1254,7 +1254,7 @@ class JalaliCalendar extends Calendar {
     }
 
     leapRemains (year) {
-        return year < 1343 ? [1,5,9,13,17,21,26,30] : [1,5,9,13,17,22,26,30];
+        return year < 1200 ? [1,5,9,13,17,21,26,30] : [1,5,9,13,17,22,26,30];
     }
 }
 

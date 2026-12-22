@@ -11,6 +11,13 @@ const make = () => Pasoonate.make(1600000000, 1);
 const pattern = 'yyyy/MM/dd';
 
 const yearBoundaries = [
+	['1210/01/01', '1831/03/21'],
+	['1309/12/30', '1931/03/21'],
+	['1310/01/01', '1931/03/22'],
+	['1342/01/01', '1963/03/21'],
+	['1342/03/15', '1963/06/05'],
+	['1342/12/30', '1964/03/20'],
+	['1343/01/01', '1964/03/21'],
 	['1375/12/30', '1997/03/20'],
 	['1376/01/01', '1997/03/21'],
 	['1376/12/29', '1998/03/20'],
@@ -36,9 +43,9 @@ for (const [jalali, gregorian] of yearBoundaries) {
 
 test('every day follows the previous one', () => {
 	const calendar = new JalaliCalendar();
-	let julianDay = calendar.dateToJulianDay(1200, 1, 1, 12, 0, 0);
+	let julianDay = calendar.dateToJulianDay(1100, 1, 1, 12, 0, 0);
 
-	for (let year = 1200; year < 1600; year++) {
+	for (let year = 1100; year < 1600; year++) {
 		for (let month = 1; month <= 12; month++) {
 			for (let day = 1; day <= calendar.daysInMonth(year, month); day++, julianDay++) {
 				const date = calendar.julianDayToDate(julianDay);
@@ -51,11 +58,11 @@ test('every day follows the previous one', () => {
 });
 
 test('leap years', () => {
-	for (const year of [1375, 1399, 1403, 1408, 1412]) {
+	for (const year of [1309, 1342, 1375, 1399, 1403, 1408, 1412]) {
 		assert.equal(make().jalali().setDate(year, 1, 1).isLeapYear(), true);
 	}
 
-	for (const year of [1376, 1400, 1404, 1409]) {
+	for (const year of [1308, 1341, 1376, 1400, 1404, 1409]) {
 		assert.equal(make().jalali().setDate(year, 1, 1).isLeapYear(), false);
 	}
 });
